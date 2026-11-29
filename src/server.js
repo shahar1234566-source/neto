@@ -3,7 +3,7 @@
  * הקובץ הזה יושב בתיקיית Drive "נטו הזמנות" ונטען בכל קריאה ע"י הטוען שב-Apps Script.
  * לעדכון: מחליפים את הקובץ ב-Drive ומעלים את SERVER_VER – פעולות התחזוקה (ייבוא, תמונות) ירוצו לבד.
  */
-const SERVER_VER = '2026-11-29.1';
+const SERVER_VER = '2026-11-29.2';
 
 const FOLDER_NAME = 'נטו הזמנות';
 const SH = { settings: 'הגדרות', products: 'מוצרים', customers: 'לקוחות', orders: 'הזמנות', lines: 'שורות הזמנה', promos: 'מבצעים' };
@@ -36,8 +36,10 @@ function setup() {
   while (all.hasNext()) {
     const z = all.next();
     if (!/^נטו-תמונות.*\.zip$/.test(z.getName()) || doneZips.indexOf(z.getId()) >= 0) continue;
-    Utilities.unzip(z.getBlob().setContentType('application/zip')).forEach(b => { if (!have[b.getName()]) { imgFolder.createFile(b); have[b.getName()] = true; } });
-    doneZips.push(z.getId());
+    try {
+      Utilities.unzip(z.getBlob().setContentType('application/zip')).forEach(b => { if (!have[b.getName()]) { imgFolder.createFile(b); have[b.getName()] = true; } });
+      doneZips.push(z.getId());
+    } catch (e) { console.log('zip failed ' + z.getName() + ': ' + e); }
   }
   props.setProperty('ZIPS_DONE', doneZips.filter(Boolean).join(','));
   const ids = {};
@@ -54,7 +56,8 @@ function setup() {
     if (!pv[r].some(x => x !== '')) continue;
     // מוצר בלי תמונה: מחפשים קובץ בשם המזהה שלו (מק"ט.jpg / b+ברקוד.jpg / nP0001.jpg)
     if (!pv[r][cImg]) { const guess = pid_(hObj(r)) + '.jpg'; if (ids[guess]) pv[r][cImg] = guess; }
-    const fn = pv[r][cImg];
+    let fn = pv[r][cImg];
+    if (fn && !ids[fn]) { const alt = String(fn).replace(/^פאלאס-/, 'pal-'); if (ids[alt]) fn = alt; }
     pv[r][cId] = fn && ids[fn] ? ids[fn] : (pv[r][cId] || '');
   }
   ps.getRange(1, 1, pv.length, h.length).setValues(pv);
