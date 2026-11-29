@@ -3,7 +3,7 @@
  * הקובץ הזה יושב בתיקיית Drive "נטו הזמנות" ונטען בכל קריאה ע"י הטוען שב-Apps Script.
  * לעדכון: מחליפים את הקובץ ב-Drive ומעלים את SERVER_VER – פעולות התחזוקה (ייבוא, תמונות) ירוצו לבד.
  */
-const SERVER_VER = '2026-11-28.3';
+const SERVER_VER = '2026-11-29.1';
 
 const FOLDER_NAME = 'נטו הזמנות';
 const SH = { settings: 'הגדרות', products: 'מוצרים', customers: 'לקוחות', orders: 'הזמנות', lines: 'שורות הזמנה', promos: 'מבצעים' };
